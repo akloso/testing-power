@@ -1,0 +1,24 @@
+name: PaperFlow cross-browser
+on:
+  push:
+    branches: [paperflow-rebuild]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm test -- --project=${{ matrix.engine }}
+        env:
+          PAPERFLOW_CROSS_BROWSER: "1"
