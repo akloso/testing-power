@@ -1,0 +1,35 @@
+.pf-workspace{display:grid;gap:1rem;min-width:0;color:var(--ink,#142821)}
+.pf-workspace button,.pf-workspace input,.pf-workspace select,.pf-workspace textarea{font:inherit;color:inherit;box-sizing:border-box}
+.pf-workspace button{border:1px solid var(--line,#d8ded2);background:#fffef9;padding:.5rem .75rem;border-radius:.6rem;cursor:pointer;min-height:2.75rem}
+.pf-workspace button:disabled{cursor:default;opacity:.48}
+.pf-workspace button:not(:disabled):hover{border-color:#5d7c57;background:#f4f8e9}
+.pf-workspace .pf-primary{background:var(--accent,#bada65);border-color:transparent;font-weight:750;padding:.7rem 1.2rem}
+.pf-workspace .pf-primary:not(:disabled):hover{background:#c7e67d}
+.pf-drop{display:grid;justify-items:center;gap:.65rem;border:1px dashed #80947c;border-radius:1rem;background:#edf1e3;padding:2.2rem 1rem;text-align:center}
+.pf-drop.is-drag{outline:3px solid #58783f}
+.pf-drop-symbol{display:grid;place-items:center;background:#d7e6c3;width:3rem;height:3rem;border-radius:.75rem;font-size:1.55rem}
+.pf-filelist,.pf-results ul{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.pf-filelist li,.pf-results li,.pf-workbar,.pf-process{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}
+.pf-filelist li,.pf-results li{border:1px solid var(--line,#d8ded2);padding:.5rem .65rem;border-radius:.7rem}
+.pf-filelist strong{overflow-wrap:anywhere}.pf-filelist small{display:block}
+.pf-row-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem}
+.pf-options,.pf-results,.pf-pages{min-width:0;border:1px solid var(--line,#d8ded2);border-radius:.9rem;padding:1rem;background:#fffef9}
+.pf-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:.75rem}
+.pf-options legend{font-weight:750;padding:0 .35rem}
+.pf-options p,.pf-options small,.pf-place-controls{grid-column:1/-1}
+.pf-workspace label{display:grid;gap:.25rem;font-weight:650}
+.pf-options input:not([type=color]),.pf-options textarea,.pf-options select,.pf-results input{background:#fff;border:1px solid #82917c;border-radius:.5rem;width:100%;padding:.6rem;min-height:2.75rem}
+.pf-editor{display:grid;grid-template-columns:minmax(7rem,23%) minmax(0,1fr);gap:.7rem;margin-top:.6rem}
+.pf-thumbs{display:grid;align-content:start;gap:.35rem;max-height:34rem;overflow:auto;padding:.2rem}
+.pf-thumbs article{min-width:0}.pf-thumbs article>button{width:100%;min-height:5rem}.pf-thumbs button[aria-pressed=true]{outline:2px solid #496e3c;background:#eef5d8}
+.pf-thumbs article .pf-row-actions button{padding:.2rem;min-width:2rem;font-size:.85rem}
+.pf-preview{min-height:2rem;display:grid;place-items:center}.pf-preview canvas{display:block;max-width:100%;height:auto;margin:auto}
+.pf-sheet-scroll{max-height:36rem;overflow:auto;background:#dde4d8;text-align:center;padding:.6rem;min-height:9rem}
+.pf-sheet{display:inline-block;position:relative;max-width:100%;background:white;vertical-align:top}.pf-sheet.is-visual{touch-action:none;cursor:crosshair;user-select:none}
+.pf-crop,.pf-mark{position:absolute;pointer-events:none;box-sizing:border-box}.pf-crop{border:2px dashed #145841;background:#a9d89338}.pf-mark{border:1px dashed currentColor;text-align:left;overflow:hidden}.pf-mark img{width:100%;height:100%;object-fit:contain}.pf-mark.highlight{background:#eac45b66}
+.pf-sign-pad{width:min(100%,25rem);height:auto;touch-action:none;border:1px solid #82917c;border-radius:.5rem;background:white}
+.pf-place-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:end}.pf-place-controls label{max-width:8rem}
+.pf-error{padding:.8rem;border:1px solid #af3d3d;border-radius:.65rem;color:#862020;background:#fff0ed;overflow-wrap:anywhere}
+.pf-results{display:grid;gap:.65rem}.pf-results h2,.pf-results p{margin:0}.pf-results pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:560px){.pf-editor{grid-template-columns:minmax(0,1fr)}.pf-thumbs{display:flex;max-height:none;overflow:auto;grid-row:2}.pf-thumbs article{flex:0 0 6rem}.pf-sheet-scroll{max-height:25rem}.pf-options,.pf-results,.pf-pages{padding:.75rem}}
+.pf-file-ident{display:flex;align-items:center;gap:.55rem;min-width:0}.pf-file-thumb{flex:0 0 auto;width:2.5rem;height:2.5rem;object-fit:cover;border-radius:.35rem;border:1px solid #bccbb5}.pf-drawing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pf-mark.rect{border-style:solid}
