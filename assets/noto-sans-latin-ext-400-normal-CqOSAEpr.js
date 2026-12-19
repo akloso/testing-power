@@ -1,0 +1,1 @@
+var e=`/testing-power/assets/noto-sans-latin-ext-400-normal-CVf-LbaS.woff2`;export{e as default};

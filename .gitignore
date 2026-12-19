@@ -4,3 +4,5 @@ playwright-report/
 test-results/
 public/cmaps/
 public/standard_fonts/
+
+public/licenses/

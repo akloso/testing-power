@@ -30,6 +30,30 @@ function ImageThumb({file}:{file:File}) {
   useEffect(()=>{const u=URL.createObjectURL(file);setUrl(u);return()=>URL.revokeObjectURL(u);},[file]);
   return url?<img className="pf-file-thumb" src={url} alt="" loading="lazy"/>:null;
 }
+function PDFThumb({file}:{file:File}) {
+  const box=useRef<HTMLDivElement>(null);
+  const [pages,setPages]=useState(0);
+  useEffect(()=>{
+    const el=box.current;if(!el)return;
+    let active=true;let loading:Awaited<ReturnType<typeof openPDF>>|undefined;
+    setPages(0);
+    async function paint(){
+      try {
+        loading=await openPDF(new Uint8Array(await file.arrayBuffer()));
+        if(!active)return;
+        setPages(loading.numPages);
+        const canvas=await renderPage(loading,1,.10);
+        if(active)el?.replaceChildren(canvas);
+      }catch{if(active&&el)el.textContent='No preview';}
+      finally {if(loading)void loading.loadingTask.destroy().catch(()=>{});}
+    }
+    if(typeof IntersectionObserver==='undefined'){void paint();return()=>{active=false;};}
+    const o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){o.disconnect();void paint();}});
+    o.observe(el);
+    return()=>{active=false;o.disconnect();el.replaceChildren();};
+  },[file]);
+  return <div className="pf-file-pdf"><div ref={box} className="pf-file-preview" aria-label="First page preview"/>{pages>0&&<small>{pages} {pages===1?'page':'pages'}</small>}</div>;
+}
 export default function Workspace({id}:{id:string}){
   const [files,setFiles]=useState<File[]>([]),[notices,setNotices]=useState(''),[error,setError]=useState(''),[drag,setDrag]=useState(false);
   const [doc,setDoc]=useState<Awaited<ReturnType<typeof openPDF>>|null>(null),[page,setPage]=useState(1),[zoom,setZoom]=useState(1),[order,setOrder]=useState<Page[]>([]),[selected,setSelected]=useState<number[]>([]);
@@ -44,7 +68,7 @@ export default function Workspace({id}:{id:string}){
     void first.arrayBuffer().then(b=>openPDF(new Uint8Array(b))).then(d=>{pdf=d;if(!active){void d.loadingTask.destroy();return;}setDoc(d);setOrder(Array.from({length:d.numPages},(_,n)=>({page:n+1,rotation:0,key:pageKey.current++})));}).catch(e=>{if(active)setError(/password/i.test(String(e))?'This document is password-protected. Choose an unprotected copy.':'This PDF could not be read. It may be incomplete or corrupted.');}).finally(()=>{if(active)setPreviewBusy(false);});return()=>{active=false;if(pdf)void pdf.loadingTask.destroy();};
   },[first,imageType,isText]);
   function upload(items:FileList|File[]){setError('');setOutputs([]);const list=Array.from(items),next=multiple?[...files]:[];const warnings:string[]=[];
-    for(const f of list){const ext=f.name.split('.').pop()?.toLowerCase();const valid=imageType?mimeExt[imageType].split(',').includes('.'+ext):ext==='pdf';if(!valid){warnings.push(f.name+': wrong file format');continue;}if(!f.size||f.size>150*1024*1024){warnings.push(f.name+': empty file or exceeds the 150 MB browser safety limit');continue;}if(next.some(a=>a.name===f.name&&a.size===f.size&&a.lastModified===f.lastModified)){warnings.push(f.name+': duplicate skipped');continue;}next.push(f);if(!multiple)break;}
+    for(const f of list){const ext=f.name.split('.').pop()?.toLowerCase();const valid=imageType?mimeExt[imageType].split(',').includes('.'+ext):ext==='pdf';if(!valid){warnings.push(f.name+': wrong file format');continue;}if(!f.size||f.size>125*1024*1024){warnings.push(f.name+': empty file or exceeds the 125 MB browser safety limit');continue;}if(next.some(a=>a.name===f.name&&a.size===f.size&&a.lastModified===f.lastModified)){warnings.push(f.name+': duplicate skipped');continue;}next.push(f);if(!multiple)break;}
     if(next.length)setFiles(next);setNotices(warnings.join('. '));if(input.current)input.current.value='';
   }
   function choose(n:number){const add=selected.includes(n)?selected.filter(p=>p!==n):[...selected,n].sort((a,b)=>a-b);setSelected(add);field('pages',add.join(','));setPage(n);}
@@ -71,7 +95,7 @@ export default function Workspace({id}:{id:string}){
     </div>}
     {notices&&<p role="status">{notices}</p>}
     {files.length>0&&<ol className="pf-filelist">{files.map((f,i)=><li key={f.name+'-'+i} draggable={multiple&&!busy} onDragStart={()=>{transfer.current=i;}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();setFiles(a=>move(a,transfer.current,i));transfer.current=-1;setOutputs([]);}}>
-      <div className="pf-file-ident">{imageType&&<ImageThumb file={f}/>}<div><strong>{f.name}</strong><small>{size(f.size)}{i===0&&doc?' · '+doc.numPages+' pages':''}</small></div></div><div className="pf-row-actions">{multiple&&<><button type="button" aria-label={'Move '+f.name+' up'} disabled={!i||busy} onClick={()=>{setFiles(a=>move(a,i,i-1));setOutputs([]);}}>↑</button><button type="button" aria-label={'Move '+f.name+' down'} disabled={i===files.length-1||busy} onClick={()=>{setFiles(a=>move(a,i,i+1));setOutputs([]);}}>↓</button></>}<button type="button" disabled={busy} onClick={()=>{setFiles(a=>a.filter((_,j)=>j!==i));setOutputs([]);setError('');}} aria-label={'Remove '+f.name}>Remove</button></div>
+      <div className="pf-file-ident">{imageType&&<ImageThumb file={f}/>} {id==='merge-pdf'&&<PDFThumb file={f}/>}<div><strong>{f.name}</strong><small>{size(f.size)}{i===0&&doc?' · '+doc.numPages+' pages':''}</small></div></div><div className="pf-row-actions">{multiple&&<><button type="button" aria-label={'Move '+f.name+' up'} disabled={!i||busy} onClick={()=>{setFiles(a=>move(a,i,i-1));setOutputs([]);}}>↑</button><button type="button" aria-label={'Move '+f.name+' down'} disabled={i===files.length-1||busy} onClick={()=>{setFiles(a=>move(a,i,i+1));setOutputs([]);}}>↓</button></>}<button type="button" disabled={busy} onClick={()=>{setFiles(a=>a.filter((_,j)=>j!==i));setOutputs([]);setError('');}} aria-label={'Remove '+f.name}>Remove</button></div>
     </li>)}</ol>}
     {previewBusy&&<p role="status">Opening PDF preview…</p>}
     {doc&&showPages&&<section className="pf-pages" aria-label="Page workspace">
@@ -85,7 +109,7 @@ export default function Workspace({id}:{id:string}){
         {marks.filter(m=>m.page===page).map((m,i)=>m.kind==='draw'&&m.points?.length?<svg key={i} className="pf-drawing" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><polyline points={m.points.map(p=>p.x*1000+','+p.y*1000).join(' ')} fill="none" stroke={m.color} strokeWidth="3"/></svg>:<span key={i} className={'pf-mark '+m.kind} style={{left:m.x*100+'%',top:m.y*100+'%',width:m.w*100+'%',height:m.h*100+'%',color:m.color}}>{m.dataUrl?<img src={m.dataUrl} alt="Placed signature"/>:m.kind==='highlight'||m.kind==='rect'?'':m.text}</span>)}
       </div></div></div>
     </section>}
-    <fieldset className="pf-options" disabled={busy}><legend>Tool settings</legend>
+    {!['merge-pdf','organize-pdf','reverse-pages','pdf-to-text','pdf-information'].includes(id)&&<fieldset className="pf-options" disabled={busy}><legend>Tool settings</legend>
       {isText&&<label>Text to put in your PDF<textarea required rows={8} value={opts.text??''} onChange={e=>field('text',e.target.value)}/></label>}
       {pageTools.has(id)&&id!=='crop-pdf'&&<>{txt('Page numbers or ranges','pages','e.g. 1, 3–5')}<small>Use commas between pages or ranges. You can also pick pages above.</small></>}
       {id==='split-pdf'&&<>{select('Split method','mode',[['ranges','Page ranges'],['individual','One file per page'],['interval','Groups of equal size']])}{opts.mode==='interval'&&number('Pages per file','interval',2,1,1000)}</>}
@@ -106,7 +130,7 @@ export default function Workspace({id}:{id:string}){
         {color('Mark color')}{number('Text size','fontSize',18,8,120)}<button type="button" disabled={!marks.length} onClick={()=>{setMarks(a=>a.slice(0,-1));setOutputs([]);}}>Undo last mark</button>
         <div className="pf-place-controls">{number('Placement X (%)','placeX',10,0,95)}{number('Placement Y (%)','placeY',15,0,95)}{number('Width (%)','placeW',30,1,100)}{number('Height (%)','placeH',12,1,100)}<button type="button" onClick={()=>{setMarks(a=>[...a,{x:(opts.placeX??10)/100,y:(opts.placeY??15)/100,w:(opts.placeW??30)/100,h:(opts.placeH??12)/100,page,text:opts.markText??'',color:opts.color??'#145841',size:opts.fontSize??18,kind:id==='sign-pdf'?'signature':opts.kind??'text',dataUrl:id==='sign-pdf'&&opts.signType!=='type'?opts.signature:undefined}]);setOutputs([]);}}>Place on current page</button></div>
       </>}
-    </fieldset>
+    </fieldset>}
     {error&&<p className="pf-error" role="alert">{error}</p>}
     <div className="pf-process"><button className="pf-primary" type="submit" disabled={busy||previewBusy||(!isText&&!files.length)||(!imageType&&!isText&&!doc)||(markTools.has(id)&&!marks.length)}>{busy?'Processing…':id==='pdf-information'?'Inspect PDF':'Process '+(isText?'text':'files')}</button><span>Private processing on your device</span></div>
     {busy&&<div role="status"><progress max={100} value={progress??undefined}/><span>{progress===null?'Working…':Math.round(progress)+'%'}</span></div>}

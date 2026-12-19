@@ -16,7 +16,7 @@ npx playwright install chromium
 npm test
 ```
 
-Open /testing-power/ in the dev server. Production output is dist/. The Pages workflow builds and tests changes before deploying main. In repository Settings → Pages, the publishing source for artifact deployment is GitHub Actions. Run the production preview locally to test the exact built files. Never force-push. If necessary, revert a deployed commit and rerun the workflow to restore the prior version.
+Open /testing-power/ in the dev server. Production output is dist/. The browser-ready output is published through the repository’s existing root-based Pages deployment. Commit the tested release output at the repository root alongside the source (the HTML build template is app/index.html). The PaperFlow workflow independently builds and tests source changes. Verify that the built root files match the release output before updating main. Never force-push. If necessary, revert the release commit to restore the prior version.
 
 ## Architecture and privacy
 

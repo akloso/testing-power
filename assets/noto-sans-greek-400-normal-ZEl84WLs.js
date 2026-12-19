@@ -1,0 +1,1 @@
+var e=`/testing-power/assets/noto-sans-greek-400-normal-DCESwnT1.woff2`;export{e as default};

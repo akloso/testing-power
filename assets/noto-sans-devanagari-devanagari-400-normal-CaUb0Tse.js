@@ -1,0 +1,1 @@
+var e=`/testing-power/assets/noto-sans-devanagari-devanagari-400-normal-yv3M94G_.woff2`;export{e as default};

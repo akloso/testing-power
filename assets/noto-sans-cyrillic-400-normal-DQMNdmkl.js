@@ -1,0 +1,1 @@
+var e=`/testing-power/assets/noto-sans-cyrillic-400-normal-CHP_ranX.woff2`;export{e as default};
